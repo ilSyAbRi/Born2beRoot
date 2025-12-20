@@ -1,161 +1,137 @@
+*This project has been created as part of the 42 curriculum by ilsyabri*
+
 # Born2beRoot
 
-*This project has been created as part of the 42 curriculum by ilsyabri.*
+## Project Description
+Born2beRoot is a system administration project whose objective is to understand how a Linux operating system works at a fundamental level by installing and configuring it inside a virtual machine.
 
-## Description
+The project focuses on:
+- Operating system installation
+- Disk partitioning
+- User and privilege management
+- Security policies
+- Network services and firewalls
 
-Born2beRoot is a system administration project whose goal is to set up a secure and minimal Linux server by following strict rules.  
-The project focuses on understanding how an operating system works at a low level, how security mechanisms are applied, and how services are configured and controlled.
-
-The server is installed without any graphical interface and is hardened using encrypted partitions, strict user and password policies, firewall rules, and mandatory access control.  
-The objective is not only to make the system work, but to **fully understand and justify every configuration choice**.
-
----
-
-## Instructions
-
-### Operating System and Virtualization
-- Operating System: **Debian (latest stable version)**
-- Virtualization software: **VirtualBox**
-- No graphical interface (X.org / Wayland not installed)
-
-### Installation and Setup Overview
-1. Create a virtual machine using VirtualBox.
-2. Install Debian (stable) with a minimal configuration.
-3. Set up encrypted partitions using LVM.
-4. Configure hostname as `ilsyabri42`.
-5. Create users and groups:
-   - Root user
-   - User `ilsyabri`
-   - Groups: `user42`, `sudo`
-6. Configure SSH:
-   - Port: 4242
-   - Root login disabled
-7. Configure firewall using UFW:
-   - Only port 4242 allowed
-   - Firewall enabled at startup
-8. Enable and use AppArmor.
-9. Apply a strong password policy.
-10. Configure sudo with strict rules.
-11. Create and schedule the `monitoring.sh` script using `cron`.
-
-No compilation is required.  
-Execution relies on system services and scheduled tasks.
+The goal is to build a minimal, secure, and controlled system where every configuration choice is intentional and justified.
 
 ---
 
-## Project Description and Technical Choices
+## OS Choice: Debian
 
-### Choice of Operating System: Debian vs Rocky Linux
+Debian was selected as the operating system for this project.
 
-**Debian (chosen)**
-- Pros:
-  - Very stable and well-tested
-  - Large community and documentation
-  - Simpler for beginners in system administration
-- Cons:
-  - Slower update cycle
-  - Less enterprise-oriented than RHEL-based systems
+### Pros
+- High stability and reliability
+- Very large documentation and community support
+- Minimal default services, reducing attack surface
+- Well-suited for learning Linux internals
 
-**Rocky Linux**
-- Pros:
-  - Enterprise-grade system
-  - Binary compatible with Red Hat Enterprise Linux
-  - Strong SELinux integration
-- Cons:
-  - More complex configuration
-  - Steeper learning curve
+### Cons
+- Packages may not be the latest versions
+- Less enterprise-focused compared to RHEL-based systems
 
-**Conclusion:**  
-Debian was chosen for its stability, simplicity, and suitability for learning system administration fundamentals.
+Debian emphasizes stability and transparency over cutting-edge features, making it appropriate for a security-oriented educational project.
 
 ---
 
-### Security Module: AppArmor vs SELinux
+## Main Design Choices
 
-**AppArmor (Debian)**
-- Path-based access control
-- Easier to understand and configure
-- Profiles are human-readable
-- Enabled by default on Debian
+### Disk Partitioning
+The disk is manually partitioned to separate system components.
 
-**SELinux (Rocky Linux)**
-- Label-based access control
-- More powerful and granular
-- More complex to configure and maintain
+**Purpose**
+- Limits damage in case of failure or compromise
+- Improves system organization
+- Enhances security by isolating critical directories
 
-**Conclusion:**  
-AppArmor was chosen because it provides strong security while remaining accessible and easier to manage for this project.
+This design favors safety and maintainability over simplicity.
 
 ---
 
-### Firewall: UFW vs firewalld
+### Security Policies
+Mandatory Access Control is implemented using AppArmor.
 
-**UFW (Debian)**
-- Simple and user-friendly
-- Easy rule syntax
-- Ideal for small servers
+Additional security measures include:
+- Strong password policies
+- Restricted root access
+- Secure SSH configuration
 
-**firewalld (Rocky Linux)**
-- Zone-based and dynamic
-- Better suited for complex enterprise networks
-
-**Conclusion:**  
-UFW was chosen for its simplicity and clarity, reducing the risk of misconfiguration.
+Security is approached as a layered system rather than a single mechanism.
 
 ---
 
-### Virtualization: VirtualBox vs UTM
+### User Management
+- A non-root user is created for daily usage
+- Root login is restricted
+- Sudo is used to perform administrative tasks
 
-**VirtualBox (chosen)**
-- Cross-platform
-- Mature and widely used
-- Rich feature set
-
-**UTM**
-- Optimized for macOS and Apple Silicon
-- Lightweight
-- Less common in Linux server workflows
-
-**Conclusion:**  
-VirtualBox was selected due to its stability, compatibility, and common usage in Linux administration.
+This follows the principle of least privilege: users receive only the permissions they need.
 
 ---
 
-### Main Design Choices
+### Services
+Only essential services are enabled:
+- SSH for remote access
+- Firewall for network control
 
-- **Partitioning:** Encrypted partitions using LVM to protect data and allow flexible disk management.
-- **Security policies:** Strong password rules, sudo restrictions, and mandatory access control.
-- **User management:** No direct root access via SSH; administrative tasks performed via sudo.
-- **Services installed:** SSH, UFW, AppArmor, cron.
-- **Monitoring:** A Bash script (`monitoring.sh`) displays system metrics every 10 minutes at startup.
-
----
-
-## Resources
-
-### Documentation and References
-- Debian Official Documentation
-- Debian Wiki
-- Linux man pages (`sudo`, `ssh`, `cron`, `ufw`, `lvm`)
-- AppArmor Documentation
-- VirtualBox Documentation
-- 42 Born2beRoot subject
-
-### Use of AI
-AI was used as a learning and assistance tool for:
-- Understanding system administration concepts
-- Clarifying differences between technologies (Debian vs Rocky, AppArmor vs SELinux, etc.)
-- Structuring explanations and documentation
-
-All configurations and commands were manually executed and verified. AI was not used to automatically generate or apply system configurations.
+Unnecessary services are intentionally disabled to minimize exposure.
 
 ---
 
-## Final Note
+## Required Comparisons
 
-Born2beRoot is a project about responsibility.  
-Every rule exists for a reason, and every choice must be explainable.
+### Debian vs Rocky Linux
 
-If you can remove one configuration and predict precisely what breaks —  
-then you truly understand the system.
+| Aspect | Debian | Rocky Linux |
+|------|--------|-------------|
+| Base | Community-driven | RHEL-compatible |
+| Stability | Very high | Enterprise-grade |
+| Updates | Conservative | Enterprise-controlled |
+| Use case | Learning, general systems | Enterprise servers |
+
+Debian prioritizes openness and flexibility, while Rocky Linux prioritizes enterprise consistency.
+
+---
+
+### AppArmor vs SELinux
+
+| Aspect | AppArmor | SELinux |
+|------|----------|---------|
+| Policy model | Path-based | Label-based |
+| Complexity | Simpler | More complex |
+| Flexibility | Moderate | Very high |
+
+AppArmor favors usability and readability, whereas SELinux provides deeper but more complex control.
+
+---
+
+### UFW vs firewalld
+
+| Aspect | UFW | firewalld |
+|------|-----|-----------|
+| Interface | Simple rule-based | Zone-based |
+| Target | Personal / small servers | Enterprise environments |
+| Configuration | Static | Dynamic |
+
+UFW is chosen for its clarity and simplicity, matching the project’s minimal philosophy.
+
+---
+
+### VirtualBox vs UTM
+
+| Aspect | VirtualBox | UTM |
+|------|------------|-----|
+| Platform | Cross-platform | macOS-focused |
+| Architecture | x86 virtualization | ARM & emulation |
+| Usage | General-purpose VMs | Apple Silicon environments |
+
+VirtualBox offers broad compatibility, while UTM is optimized for Apple hardware.
+
+---
+
+## Conclusion
+Born2beRoot is an exercise in deliberate system design.
+Every limitation increases control, every restriction increases clarity.
+
+A secure system is not defined by how much it can do,
+but by how well it resists what it should not do.
