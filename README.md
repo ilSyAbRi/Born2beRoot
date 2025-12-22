@@ -10,11 +10,6 @@ This project emphasizes **manual reasoning** behind every configuration choice r
 
 # Instructions
 
-Clone the repository:  
-```bash
-git clone <repository_url>
-```
-
 Then navigate to the project folder:  
 ```bash
 cd Born2beRoot
